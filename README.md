@@ -22,7 +22,7 @@ alex-io/
 ├─ web/        # Vite + React + TypeScript + Tailwind PWA (the app)
 ├─ server/     # Express API — demo (JSON) or Firebase backend, plus game logic
 ├─ package.json# root scripts (dev / build / start)
-└─ firebase.json, vercel.json, netlify.toml
+└─ render.yaml, firebase.json, vercel.json, netlify.toml
 ```
 
 ## Quick start (local demo mode)
@@ -99,14 +99,31 @@ Game outcomes are server-settled with a cryptographically secure RNG.
 
 ## Deployment
 
-The build output is a static bundle in `web/dist`. Deploy it to any static host:
+The app is a **single Node/Express process** that serves both the API and the built web app, so the
+whole thing goes live at one URL. The free, zero-config path is **Render** (see `render.yaml`):
+
+1. Push this repo to GitHub (already done for `FunnyDigital/ALEX.IO`).
+2. Create a free **Render** account and choose **New → Blueprint**, then pick this repo. Render reads
+   `render.yaml` and provisions a free web service that runs `npm run build` then `npm start`.
+3. When the deploy finishes, the app is live at `https://alex-io.onrender.com`.
+4. **Custom domain:** Render → your service → Settings → Custom Domains → add your domain and create
+   the CNAME it shows. HTTPS is issued automatically and free.
+
+> Free Render services sleep after ~15 minutes idle and wake on the next request (a few seconds of
+> cold start). Demo data lives in `server/data/db.json`, which is **ephemeral** on the free tier —
+> accounts reset when the service restarts or redeploys. For persistent data, set the Firebase
+> `FIREBASE_*` / `GOOGLE_APPLICATION_CREDENTIALS` env vars to switch the store to Firestore.
+
+### Static-host alternatives
+
+`web/dist` is a static bundle and can also be served by any static host — but the API must be hosted
+separately (point `VITE_API_URL` at it) or these hosts will only serve the app shell:
 
 - **Firebase Hosting** — `firebase deploy --only hosting` (free tier, custom domain)
 - **Vercel** — `npx vercel --prod`
 - **Netlify** — `npx netlify-cli deploy --prod --dir=web/dist`
 
-Or run `./deploy.ps1` / `./deploy.sh` for a guided flow. The API itself is a standard Node service —
-deploy `server/` to any Node host and point `VITE_API_URL` at it.
+Or run `./deploy.ps1` / `./deploy.sh` for a guided build.
 
 ## Security note
 

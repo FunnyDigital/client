@@ -11,13 +11,15 @@ npm --prefix web run build
 Write-Host ""
 Write-Host "Build complete: web/dist" -ForegroundColor Green
 Write-Host "Deploy options:"
-Write-Host "  1. Vercel   -> vercel --prod"
-Write-Host "  2. Netlify  -> netlify deploy --prod --dir=web/dist"
-Write-Host "  3. Firebase -> firebase deploy --only hosting"
+Write-Host "  0. Render   -> one-click Blueprint (free, whole app + API on one URL)"
+Write-Host "  1. Vercel   -> vercel --prod (static shell only; host the API separately)"
+Write-Host "  2. Netlify  -> netlify deploy --prod --dir=web/dist (static shell only)"
+Write-Host "  3. Firebase -> firebase deploy --only hosting (static shell only)"
 Write-Host "  4. Skip deploy"
-$choice = Read-Host "Choose an option (1-4)"
+$choice = Read-Host "Choose an option (0-4)"
 
 switch ($choice) {
+  "0" { Start-Process "https://render.com/deploy?repo=https://github.com/FunnyDigital/ALEX.IO" }
   "1" { npx vercel --prod }
   "2" { npx netlify-cli deploy --prod --dir=web/dist }
   "3" { npx firebase-tools deploy --only hosting }
